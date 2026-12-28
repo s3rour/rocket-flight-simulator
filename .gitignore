@@ -1,0 +1,31 @@
+# Native builds
+*.exe
+*.o
+*.obj
+*.pdb
+*.ilk
+*.out
+/build/
+/dist/
+/cmake-build-*/
+
+# Local Python environments and caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.coverage
+.env
+
+# Editor settings
+.vscode/
+.idea/
+.vs/
+
+# Engine output and suggested export names (keep examples in docs/)
+/flight_data.csv
+/flight_telemetry.csv
+/flight_telemetry.png

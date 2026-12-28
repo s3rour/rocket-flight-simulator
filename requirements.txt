@@ -1,0 +1,4 @@
+customtkinter==6.0.0
+matplotlib==3.11.2
+mplcursors==0.7.1
+pandas==3.1.2
