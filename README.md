@@ -4,17 +4,14 @@ How much does drag change the peak altitude of a vertical flight? This project p
 
 The default flight reaches **316.68 m** and returns to the launch elevation after **19.07 s**. These are simulation outputs. The model has not been validated against flight measurements.
 
-> **Dashboard screenshot placeholder**  
-> Add a capture of the default flight and a higher-drag baseline here. Use `docs/dashboard.png` for the image so it stays separate from generated exports.
+![Rocket Flight Simulator Dashboard](dashboard.png)
 
 ## Build and run on Windows
 
 The dashboard expects `main.exe` beside `dashboard.py`. The commands below use PowerShell, Git, Python 3.13 with Tk and a C++11 compiler available as `g++` on PATH. The tested setup used Python 3.13.14 and MinGW GCC 6.3.0. A graphical desktop is required for the dashboard and its integration test.
 
-Replace `YOUR-USERNAME` with the GitHub account hosting the repository. These instructions assume the simulator directory is the repository root.
-
 ```powershell
-git clone https://github.com/YOUR-USERNAME/rocket-flight-simulator.git
+git clone https://github.com/s3rour/rocket-flight-simulator.git
 cd rocket-flight-simulator
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -83,7 +80,7 @@ $$
 
 At or below ground level the engine sets both altitude and velocity to zero. It records the landed sample and stops. Otherwise it runs for the whole steps that fit within the requested duration.
 
-## Measured results and time-step sensitivity
+## Simulation results and time-step sensitivity
 
 The default 0.010 s run produced 1,907 samples. Initial TWR was 2.04. Peak upward velocity occurred at 4.99 s and the first disabled-engine sample at 5.00 s.
 
