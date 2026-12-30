@@ -1,6 +1,7 @@
 /** @file
  * Read one flight configuration and write sampled telemetry to flight_data.csv.
  */
+#include <cmath>
 #include <iostream>
 #include <fstream>
 #include <stdexcept>
@@ -12,11 +13,11 @@ using namespace std;
 
 /// Prompt on stdout and read one number from stdin.
 /// @throws std::invalid_argument If numeric extraction fails.
-double getNumericInput(const string& prompt) {
+double getNumericInput(const string& prompt, const char* error = "Invalid input") {
     double input;
     cout << prompt << endl;
     if (!(cin >> input)) {
-        throw std::invalid_argument("Invalid input");
+        throw std::invalid_argument(error);
     }
 
     return input;
@@ -66,14 +67,23 @@ int main() {
             return 1;
         }
 
-        double deltaTime = getNumericInput("Enter time interval: (s)");
-        double simulationTime = getNumericInput("Enter simulation time: (s)");
-
-        if ((deltaTime <= 0) || (simulationTime < deltaTime)) {
-            throw std::invalid_argument("Invalid input");
+        const char* stepError = "Time step must be finite and positive.";
+        const double deltaTime = getNumericInput("Enter time interval: (s)", stepError);
+        if (!std::isfinite(deltaTime) || deltaTime <= 0) {
+            throw std::invalid_argument(stepError);
         }
 
-        int iterations = simulationTime/deltaTime;
+        const char* durationError = "Simulation duration must be finite and cover at least one time step.";
+        const double simulationTime = getNumericInput("Enter simulation time: (s)", durationError);
+        if (!std::isfinite(simulationTime) || simulationTime < deltaTime) {
+            throw std::invalid_argument(durationError);
+        }
+
+        const double requestedSteps = simulationTime / deltaTime;
+        if (!std::isfinite(requestedSteps) || requestedSteps > 500000) {
+            throw std::invalid_argument("Simulation exceeds 500,000 steps. Increase the time step or shorten the duration.");
+        }
+        const int iterations = static_cast<int>(requestedSteps);
 
         double apogee = 0;
         double timeToApogee = 0;

@@ -100,7 +100,7 @@ All other inputs were held at their defaults. Successive halvings changed peak a
 "8 2 200 0.5 0.01 0.01 30" | .\main.exe | Select-Object -Last 6
 ```
 
-The order is dry mass, fuel mass, thrust, drag coefficient, area, time step and duration. The C++ input stream accepts spaces or newlines. Keep direct console runs within the dashboard's step budget. The console converts the step count to an integer without a range check.
+The order is dry mass, fuel mass, thrust, drag coefficient, area, time step and duration. The C++ input stream accepts spaces or newlines. The console requires a finite, positive time step and a finite duration covering at least one step. Like the dashboard, it checks the 500,000-step limit before rounding down to whole steps. Invalid timing inputs produce a message on stderr and exit code 1 without overwriting `flight_data.csv`.
 
 The engine writes one row per completed step, starting at $t=\Delta t$, with six decimal places for numeric columns. After a successful run, pandas loads the CSV. Python derives statistics from those samples rather than parsing the printed summary.
 
@@ -139,6 +139,7 @@ Build the engine first. Run these commands from the same folder, leaving C++ ass
 ```powershell
 g++ -std=c++11 -Wall -Wextra tests.cpp Rocket.cpp -o tests.exe
 .\tests.exe
+powershell -NoProfile -File .\test_iterations.ps1
 .\.venv\Scripts\python.exe -m py_compile dashboard.py flight_analysis.py plot_flight.py test_comparison.py
 .\.venv\Scripts\python.exe -m unittest -v test_comparison
 ```
