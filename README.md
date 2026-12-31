@@ -6,16 +6,29 @@ The default flight reaches **316.68 m** and returns to the launch elevation afte
 
 ![Rocket Flight Simulator Dashboard](dashboard.png)
 
-## Build and run on Windows
+## Run on 64-bit Windows
 
-The dashboard expects `main.exe` beside `dashboard.py`. The commands below use PowerShell, Git, Python 3.13 with Tk and a C++11 compiler available as `g++` on PATH. The tested setup used Python 3.13.14 and MinGW GCC 6.3.0. A graphical desktop is required for the dashboard and its integration test.
+Double-click **main.exe** and select **Run Simulation**. You can share just this file. It includes the dashboard, Python libraries and simulation engine. Startup can take a few seconds while Windows unpacks the app into a temporary folder. Use **Telemetry CSV** or **Graphs PNG** to keep results before closing.
+
+## Build from source on Windows
+
+Git ignores executables. If you have a source checkout, create the virtual environment and install the requirements as shown below. To package the app, run these two commands after installing the requirements.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3
+.\build-windows.ps1
+```
+
+The script builds the engine, packages the app and runs a default flight in the packaged dashboard before replacing `main.exe` in the project root. To distribute a build on GitHub, attach that file to a release.
+
+The dashboard expects `engine.exe` beside `dashboard.py`. The commands below use PowerShell, Git, Python 3.13 with Tk and a C++11 compiler available as `g++` on PATH. The tested setup used Python 3.13.14 and MinGW GCC 6.3.0. A graphical desktop is required for the dashboard and its integration test.
 
 ```powershell
 git clone https://github.com/s3rour/rocket-flight-simulator.git
 cd rocket-flight-simulator
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-g++ -std=c++11 -Wall -Wextra main.cpp Rocket.cpp -o main.exe
+g++ -std=c++11 -Wall -Wextra main.cpp Rocket.cpp -o engine.exe
 .\.venv\Scripts\python.exe dashboard.py
 ```
 
@@ -94,10 +107,10 @@ All other inputs were held at their defaults. Successive halvings changed peak a
 
 ## Architecture and telemetry
 
-`dashboard.py` launches `main.exe` synchronously with Python's `subprocess.run`. It sends seven newline-separated values in prompt order, sets the working directory to the project folder, discards the console log and reads diagnostics from stderr on failure. To reproduce the default run without the dashboard, use PowerShell from the project root.
+`dashboard.py` launches `engine.exe` synchronously with Python's `subprocess.run`. It sends seven newline-separated values in prompt order, sets the working directory to the project folder, discards the console log and reads diagnostics from stderr on failure. To reproduce the default run without the dashboard, use PowerShell from the project root.
 
 ```powershell
-"8 2 200 0.5 0.01 0.01 30" | .\main.exe | Select-Object -Last 6
+"8 2 200 0.5 0.01 0.01 30" | .\engine.exe | Select-Object -Last 6
 ```
 
 The order is dry mass, fuel mass, thrust, drag coefficient, area, time step and duration. The C++ input stream accepts spaces or newlines. The console requires a finite, positive time step and a finite duration covering at least one step. Like the dashboard, it checks the 500,000-step limit before rounding down to whole steps. Invalid timing inputs produce a message on stderr and exit code 1 without overwriting `flight_data.csv`.
@@ -130,7 +143,7 @@ rocket-flight-simulator/
 └── README.md            Setup, model and experiment notes
 ```
 
-The build produces `main.exe` and optionally `tests.exe`. No precomputed CSV is required. Tkinter, pathlib, subprocess and unittest come with the tested Python installation.
+The build produces `engine.exe` and optionally `tests.exe`. No precomputed CSV is required. Tkinter, pathlib, subprocess and unittest come with the tested Python installation.
 
 ## Tests
 

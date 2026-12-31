@@ -1,5 +1,5 @@
 # Run the console in isolation so tests never replace the user's telemetry.
-$engine = Join-Path $PSScriptRoot 'main.exe'
+$engine = Join-Path $PSScriptRoot 'engine.exe'
 $work = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid()))
 Push-Location $work.FullName
 try {

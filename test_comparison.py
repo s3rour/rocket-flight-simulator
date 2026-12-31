@@ -26,7 +26,7 @@ class ComparisonTests(unittest.TestCase):
 
         self.addCleanup(d.closeApp)
         with tempfile.TemporaryDirectory() as folder, patch.object(d, "baseDir", Path(folder)):
-            shutil.copy(Path(__file__).with_name("main.exe"), folder)
+            shutil.copy(Path(__file__).with_name("engine.exe"), folder)
             self.exerciseDashboard(d)
 
     def exerciseDashboard(self, d):

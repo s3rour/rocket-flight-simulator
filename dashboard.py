@@ -4,6 +4,7 @@ import math
 from tkinter import filedialog
 import customtkinter as ctk
 import subprocess
+import sys
 import pandas as pd
 import matplotlib.pyplot as plt
 from dataclasses import dataclass
@@ -229,7 +230,7 @@ def standardValues():
 
 
 def runSimulation():
-    """Send the active inputs to main.exe and load its working CSV on success.
+    """Send the active inputs to engine.exe and load its working CSV on success.
 
     The child runs in the project directory. Its stdout is a human-readable log,
     while stderr provides diagnostics for failed launches.
@@ -262,12 +263,13 @@ def runSimulation():
 
     try:
         subprocess.run(
-            [str(baseDir / "main.exe")],
+            [str(baseDir / "engine.exe")],
             input=inputs,
             check=True,
             text=True,
             cwd=baseDir,
             stdout=subprocess.DEVNULL,
+            creationflags=subprocess.CREATE_NO_WINDOW,
             stderr=subprocess.PIPE
         )
 
@@ -586,4 +588,11 @@ def closeApp():
 app.protocol("WM_DELETE_WINDOW", closeApp)
 updateTWR()
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--smoke-test"]:
+        app.withdraw()
+        runButton.invoke()
+        app.update()
+        success = currentFlight is not None and not currentFlight.telemetry.empty
+        closeApp()
+        sys.exit(0 if success else 1)
     app.mainloop()
